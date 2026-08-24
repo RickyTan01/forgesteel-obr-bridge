@@ -110,7 +110,7 @@ export function SettingsForm({ initial, onSaved }: Props) {
 
       <div className="actions">
         <button type="button" onClick={test} disabled={testing || !host || !apiToken}>
-          {testing ? "Testing…" : "Test Connection"}
+          {testing ? "Connecting…" : "Connect"}
         </button>
         <button type="button" onClick={saveAsProfile} disabled={!connectedUsername}>
           Save as Campaign
