@@ -9,6 +9,8 @@ type FakeRoom = { code: string; events: CampaignRoomEvents; sent: [string, unkno
 
 const fake = vi.hoisted(() => ({
   role: "GM" as "GM" | "PLAYER",
+  metadata: {} as Record<string, unknown>,
+  onMetadataChange: (_: Record<string, unknown>) => {},
   onPlayerChange: (_: { role: "GM" | "PLAYER" }) => {},
   broadcast: vi.fn(async (..._: unknown[]) => undefined),
   rooms: [] as FakeRoom[],
@@ -20,6 +22,12 @@ vi.mock("@owlbear-rodeo/sdk", () => ({
       getRole: async () => fake.role,
       onChange: (callback: typeof fake.onPlayerChange) => {
         fake.onPlayerChange = callback;
+      },
+    },
+    room: {
+      getMetadata: async () => fake.metadata,
+      onMetadataChange: (callback: typeof fake.onMetadataChange) => {
+        fake.onMetadataChange = callback;
       },
     },
     broadcast: { sendMessage: fake.broadcast },
@@ -58,6 +66,7 @@ async function start() {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
   fake.role = "GM";
+  fake.metadata = {};
   fake.rooms = [];
   fake.broadcast.mockClear();
   vi.stubGlobal("localStorage", createStorage());
@@ -136,6 +145,42 @@ describe("who joins", () => {
     window.dispatchEvent(new Event("storage"));
     await settle();
     expect(fake.rooms).toHaveLength(1);
+  });
+});
+
+describe("the GM's setting", () => {
+  const OFF = { "io.github.rickytan01.forgesteel-bridge/diceRollsEnabled": false };
+
+  it("never joins while it's off, until it's turned on", async () => {
+    fake.metadata = OFF;
+    setKey("a");
+    await start();
+    window.dispatchEvent(new Event("storage"));
+    await settle();
+    expect(fake.rooms).toHaveLength(0);
+
+    fake.onMetadataChange({});
+    await settle();
+    expect(openRooms()).toHaveLength(1);
+  });
+
+  it("leaves and stays out when it's turned off", async () => {
+    setKey("a");
+    await start();
+    fake.onMetadataChange(OFF);
+    vi.advanceTimersByTime(10 * 60_000);
+    await settle();
+    expect(fake.rooms).toHaveLength(1);
+    expect(openRooms()).toHaveLength(0);
+  });
+
+  it("stays connected when other room metadata changes", async () => {
+    setKey("a");
+    await start();
+    fake.onMetadataChange({ "io.github.rickytan01.forgesteel-bridge/last-synced-at": "x" });
+    await settle();
+    expect(fake.rooms).toHaveLength(1);
+    expect(openRooms()).toHaveLength(1);
   });
 });
 

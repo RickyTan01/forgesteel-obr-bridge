@@ -88,6 +88,8 @@ zeroed out.
 3. Use "Auto-link by name" to pair hero tokens, or link them manually.
 4. Optionally enable "Sync conditions to token" and pick an auto-sync
    interval.
+5. "Sync dice rolls" is on by default. Untick it to stop showing Forge
+   Steel rolls in this room.
 
 ## Not built yet
 

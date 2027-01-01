@@ -5,7 +5,7 @@ import { getPluginId } from "../getPluginId";
  * room code in here.
  */
 export type DiceStatus = {
-  state: "no-key" | "connecting" | "connected";
+  state: "off" | "no-key" | "connecting" | "connected";
   /** How many Forge Steel windows are connected */
   windows: number;
   lastRollAt: number | null;
@@ -65,6 +65,7 @@ function formatAgo(ms: number): string {
 }
 
 export function formatDiceStatus(status: DiceStatus | null, now: number): string {
+  if (status?.state === "off") return "Dice rolls: off";
   if (status?.state === "no-key") return "Dice rolls: no Warehouse key set";
 
   const parts: string[] = [];

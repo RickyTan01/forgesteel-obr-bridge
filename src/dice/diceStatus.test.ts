@@ -7,6 +7,7 @@ const connected: DiceStatus = { state: "connected", windows: 3, lastRollAt: null
 describe("formatDiceStatus", () => {
   it.each<[DiceStatus | null, string]>([
     [null, "Dice rolls: connecting…"],
+    [{ ...connected, state: "off", windows: 0, lastRollAt: NOW }, "Dice rolls: off"],
     [{ ...connected, state: "no-key", windows: 0 }, "Dice rolls: no Warehouse key set"],
     [{ ...connected, state: "connecting", windows: 0 }, "Dice rolls: connecting…"],
     [{ ...connected, windows: 0 }, "Dice rolls: connected, no Forge Steel windows online"],

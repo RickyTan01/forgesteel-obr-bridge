@@ -13,6 +13,8 @@ import {
   setSyncIntervalSeconds,
   getConditionsSyncEnabled,
   setConditionsSyncEnabled,
+  getDiceRollsEnabled,
+  setDiceRollsEnabled,
 } from "../warehouse/syncPreferences";
 import { formatRelative } from "../formatRelative";
 
@@ -61,6 +63,7 @@ export function SyncPanel({ config, onOpenSettings }: Props) {
   const [syncing, setSyncing] = useState(false);
   const [intervalSeconds, setIntervalSecondsState] = useState(getSyncIntervalSeconds());
   const [conditionsSyncEnabled, setConditionsSyncEnabledState] = useState(false);
+  const [diceRollsEnabled, setDiceRollsEnabledState] = useState(true);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -90,16 +93,18 @@ export function SyncPanel({ config, onOpenSettings }: Props) {
   };
 
   const refresh = async () => {
-    const [tokens, heroSummaries, synced, conditionsSync] = await Promise.all([
+    const [tokens, heroSummaries, synced, conditionsSync, diceRolls] = await Promise.all([
       getHeroTokens(),
       client.getHeroSummaries().catch(() => [] as HeroSummary[]),
       getLastSyncedAt(),
       getConditionsSyncEnabled(),
+      getDiceRollsEnabled(),
     ]);
     setHeroes(heroSummaries);
     setRows(tokens.map((item) => ({ item, link: readBridgeLink(item) })));
     setLastSyncedAt(synced);
     setConditionsSyncEnabledState(conditionsSync);
+    setDiceRollsEnabledState(diceRolls);
     await refreshPoolLabel();
   };
 
@@ -118,14 +123,16 @@ export function SyncPanel({ config, onOpenSettings }: Props) {
   // Room metadata changes when a sync writes the shared timestamp (or the
   // pool label changes) — refetch just those two, not the full heroes list.
   const refreshRoomMetaOnly = async () => {
-    const [label, synced, conditionsSync] = await Promise.all([
+    const [label, synced, conditionsSync, diceRolls] = await Promise.all([
       getActivePoolLabel(),
       getLastSyncedAt(),
       getConditionsSyncEnabled(),
+      getDiceRollsEnabled(),
     ]);
     setPoolLabel(label ?? "");
     setLastSyncedAt(synced);
     setConditionsSyncEnabledState(conditionsSync);
+    setDiceRollsEnabledState(diceRolls);
   };
 
   useEffect(() => {
@@ -222,6 +229,11 @@ export function SyncPanel({ config, onOpenSettings }: Props) {
     await setConditionsSyncEnabled(enabled);
   };
 
+  const toggleDiceRolls = async (enabled: boolean) => {
+    setDiceRollsEnabledState(enabled);
+    await setDiceRollsEnabled(enabled);
+  };
+
   const autoLinkAll = async () => {
     for (const row of rows) {
       if (row.link) continue;
@@ -315,6 +327,15 @@ export function SyncPanel({ config, onOpenSettings }: Props) {
           onChange={(e) => toggleConditionsSync(e.target.checked)}
         />
         <span>Sync conditions to token</span>
+      </label>
+
+      <label className="checkbox-row">
+        <input
+          type="checkbox"
+          checked={diceRollsEnabled}
+          onChange={(e) => toggleDiceRolls(e.target.checked)}
+        />
+        <span>Sync dice rolls</span>
       </label>
 
       <div className="actions">

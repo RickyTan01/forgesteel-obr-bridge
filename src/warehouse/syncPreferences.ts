@@ -36,3 +36,18 @@ export async function getConditionsSyncEnabled(): Promise<boolean> {
 export async function setConditionsSyncEnabled(enabled: boolean): Promise<void> {
   await OBR.room.setMetadata({ [CONDITIONS_SYNC_KEY]: enabled });
 }
+
+const DICE_ROLLS_KEY = getPluginId("diceRollsEnabled");
+
+/** On unless the GM has turned it off. Room-level, like the conditions setting. */
+export function readDiceRollsEnabled(metadata: Record<string, unknown>): boolean {
+  return metadata[DICE_ROLLS_KEY] !== false;
+}
+
+export async function getDiceRollsEnabled(): Promise<boolean> {
+  return readDiceRollsEnabled(await OBR.room.getMetadata());
+}
+
+export async function setDiceRollsEnabled(enabled: boolean): Promise<void> {
+  await OBR.room.setMetadata({ [DICE_ROLLS_KEY]: enabled });
+}
