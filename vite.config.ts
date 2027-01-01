@@ -11,6 +11,15 @@ import { resolve } from "path";
 export default defineConfig({
   base: process.env.GH_PAGES_BASE ?? "/",
   plugins: [react()],
+  server: {
+    // Vite only answers localhost by default, which stops Owlbear loading
+    // the manifest and icons from a local copy.
+    cors: { origin: "https://www.owlbear.rodeo" },
+    // Connected Dice's local copy uses 5173, and both are needed to test
+    // dice rolls.
+    port: 5174,
+    strictPort: true,
+  },
   build: {
     // Vite's default (assets under 4KB) inlines small imported files as
     // base64 data: URIs directly in the JS bundle. That breaks the

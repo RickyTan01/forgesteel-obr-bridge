@@ -4,6 +4,7 @@ import { getWarehouseConfig, WarehouseConfig } from "./warehouse/warehouseConfig
 import { SettingsForm } from "./components/SettingsForm";
 import { SyncPanel } from "./components/SyncPanel";
 import { PlayerView } from "./components/PlayerView";
+import { DiceStatusLine } from "./components/DiceStatusLine";
 
 export function App() {
   const [config, setConfig] = useState<WarehouseConfig | null>(getWarehouseConfig());
@@ -33,15 +34,23 @@ export function App() {
 
   if (!config || forceSettings) {
     return (
-      <SettingsForm
-        initial={config ?? undefined}
-        onSaved={(saved) => {
-          setConfig(saved);
-          setForceSettings(false);
-        }}
-      />
+      <>
+        <SettingsForm
+          initial={config ?? undefined}
+          onSaved={(saved) => {
+            setConfig(saved);
+            setForceSettings(false);
+          }}
+        />
+        <DiceStatusLine />
+      </>
     );
   }
 
-  return <SyncPanel config={config} onOpenSettings={() => setForceSettings(true)} />;
+  return (
+    <>
+      <SyncPanel config={config} onOpenSettings={() => setForceSettings(true)} />
+      <DiceStatusLine />
+    </>
+  );
 }

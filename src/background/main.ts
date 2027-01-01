@@ -8,6 +8,7 @@ import { syncConditionBadges, clearAllConditionBadges, PairedToken } from "./con
 import { registerConditionContextMenu } from "./conditionContextMenu";
 import { setTokenConditions } from "../obr/tokenConditions";
 import { describeError } from "./describeError";
+import { startDiceRolls } from "../dice/diceRolls";
 
 // Fixed cadence for picking up condition changes saved in Forge Steel —
 // independent of the popover's own configurable stat-sync interval
@@ -105,4 +106,6 @@ OBR.onReady(() => {
   const debouncedSync = debounce(runSyncPass, CHANGE_DEBOUNCE_MS);
   OBR.scene.items.onChange(() => debouncedSync());
   OBR.room.onMetadataChange(() => debouncedSync()); // catches the conditions-sync toggle flipping
+
+  startDiceRolls();
 });

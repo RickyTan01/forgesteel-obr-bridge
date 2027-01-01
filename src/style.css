@@ -67,6 +67,12 @@ button:disabled {
   color: #a5a6b8;
 }
 
+.dice-status {
+  padding: 0 16px 16px;
+  font-size: 12px;
+  color: #a5a6b8;
+}
+
 .token-list {
   display: flex;
   flex-direction: column;

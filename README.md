@@ -13,6 +13,9 @@ Warehouse → OBR.
 - Condition markers: small badges above each token showing its active
   conditions, plus a "View Conditions" flyout with each one's name and
   duration
+- Passes every hero roll made in Forge Steel on to the room, where the
+  [Connected Dice fork](https://github.com/RickyTan01/connected-dice)
+  shows it as 3D dice. No tokens, Warehouse requests or open panel needed
 - Auto-links tokens to heroes by matching names, with a manual picker for
   anything ambiguous
 - Configurable auto-sync interval (off, 15s, 30s, 60s, 5 min), or sync on
@@ -45,6 +48,12 @@ stamina/piety/surges/recoveries fields the bridge keeps in sync:
 
 There's no live push — the bridge polls on an interval, or syncs
 manually.
+
+Dice rolls are separate from all that: the GM's background page connects
+directly to everyone using the same Warehouse key in Forge Steel, and
+broadcasts their hero rolls to the Owlbear room. Forge Steel's
+`campaign-dice-protocol.md` describes the connection, and
+`src/dice/campaign-dice-protocol.ts` is an unchanged copy of its shared file.
 
 ## Derived values: computed by Forge Steel, not the bridge
 
@@ -107,7 +116,8 @@ from Draw Steel Tools' own overlay math, credited in code comments in
 
 ```
 npm install
-npm run dev            # local dev server
+npm run dev             # local dev server, add http://localhost:5174/manifest.json to Owlbear
+npm test                # tests
 npm run build           # production build, root-relative
 npm run build:pages     # GitHub Pages build, subpath-relative
 ```
