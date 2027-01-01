@@ -1,5 +1,5 @@
 import { clearUserIdentity, getRelaySockets, joinRoom } from "trystero";
-import { CAMPAIGN_DICE_APP_ID } from "./campaign-dice-protocol";
+import { CAMPAIGN_DICE_APP_ID, CAMPAIGN_DICE_RELAYS } from "./campaign-dice-protocol";
 
 export type CampaignRoomEvents = {
   onJoin: (peerId: string) => void;
@@ -25,9 +25,16 @@ export function joinCampaignRoom(roomCode: string, events: CampaignRoomEvents): 
   // The new identity is used straight away; only the tidying up is async.
   clearUserIdentity(CAMPAIGN_DICE_APP_ID).catch(() => undefined);
 
-  // No relayConfig: both sides have to use the same relays, and Forge Steel
-  // uses the ones Trystero picks for this app ID
-  const room = joinRoom({ appId: CAMPAIGN_DICE_APP_ID, password: roomCode }, roomCode);
+  // Both sides have to look for each other on the same relays, so this is
+  // Forge Steel's list rather than the ones Trystero would pick
+  const room = joinRoom(
+    {
+      appId: CAMPAIGN_DICE_APP_ID,
+      password: roomCode,
+      relayConfig: { urls: CAMPAIGN_DICE_RELAYS },
+    },
+    roomCode
+  );
   const action = room.makeAction<string>("message");
   let left = false;
 

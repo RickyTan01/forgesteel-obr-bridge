@@ -1,4 +1,4 @@
-// Copied unchanged from RickyTan01/forgesteel, src/logic/campaign-dice-protocol.ts at commit 1c700f9be6df434ed66d7ede841dadf562147baf
+// Copied unchanged from RickyTan01/forgesteel, src/logic/campaign-dice-protocol.ts at commit 11352617af9afe2f922ef19afb1977b3afd0d776
 /*
  * What devices using the same Warehouse campaign say to each other, and the room they meet in to say it.
  * It's explained in campaign-dice-protocol.md.
@@ -10,6 +10,19 @@
 export const CAMPAIGN_DICE_VERSION = 1;
 /** The Trystero app ID */
 export const CAMPAIGN_DICE_APP_ID = 'forgesteel-campaign';
+/**
+ * The Nostr relays that devices find each other through, given to Trystero as its relayConfig.
+ * Every app in the room must use this same list, as two devices with no working relay in common never find each other.
+ * It's fixed here, rather than left to Trystero to pick, so that an update to Trystero can't change it.
+ * One that doesn't answer doesn't stop the others working
+ */
+export const CAMPAIGN_DICE_RELAYS = [
+	'wss://relay.tanserver.uk',
+	'wss://relay.nostr.net',
+	'wss://yabu.me',
+	'wss://relay.snort.social',
+	'wss://relay.primal.net'
+];
 
 const ROOM_PREFIX = 'forgesteel-campaign:';
 
